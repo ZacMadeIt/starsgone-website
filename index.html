@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stars Gone Studio</title>
+<meta name="description" content="Stars Gone Studio is an independent game studio from Denmark.">
+<meta name="theme-color" content="#07080b">
+<link rel="canonical" href="https://starsgone.com/">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stars Gone Studio">
+<meta property="og:description" content="An independent game studio from Denmark.">
+<meta property="og:url" content="https://starsgone.com/">
+<meta property="og:image" content="https://starsgone.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark;background:#07080b}
+body{min-height:100vh;min-height:100svh;position:relative;overflow:hidden;background:#07080b;color:#e9edf5;font:500 1.25rem/1.4 "Barlow Condensed","Arial Narrow",sans-serif}
+main{position:absolute;inset:0;overflow:hidden}
+/* the picture fills the screen; on a tall phone it is scaled so the whole logo still fits */
+.stage{position:absolute;left:50%;top:50%;width:max(100vw,min(177.78vh,212vw));aspect-ratio:16/9;transform:translate(-50%,-50%)}
+.stage img,.stage video{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage video{opacity:0}
+.playing .stage video{opacity:1}
+@media (max-aspect-ratio:4/5){.stage{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+footer{position:absolute;left:0;right:0;bottom:max(5vh,env(safe-area-inset-bottom));padding:0 24px;text-align:center;transition:opacity .9s ease}
+.waiting footer{opacity:0}
+footer p{color:#a9b3c6;letter-spacing:.02em}
+a{color:#fff;text-decoration:underline;text-decoration-color:#5d6b88;text-underline-offset:.25em;text-decoration-thickness:1px}
+a:hover{text-decoration-color:#fff}
+button{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));min-height:44px;padding:0 16px;font:inherit;font-size:1.0625rem;color:#e9edf5;background:rgba(7,8,11,.55);border:1px solid #47536d;border-radius:4px;cursor:pointer}
+button:hover{border-color:#a9b3c6}
+a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>Stars Gone Studio</h1>
+  <div class="stage">
+    <img src="logo-still.jpg" width="1920" height="1080" alt="Stars Gone Studio logo: a shattered star next to the studio name">
+    <video src="intro.mp4" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+  </div>
+  <button type="button" hidden>Play with sound</button>
+</main>
+<footer>
+  <p>An independent game studio from Denmark. Our first game is in the works.</p>
+  <p><a href="mailto:contact@starsgone.com">contact@starsgone.com</a></p>
+</footer>
+<script>
+// The intro plays once without sound and stops on the finished logo. Without video, or if the
+// visitor has asked for less motion, the still logo is shown instead.
+const video=document.querySelector('video'),button=document.querySelector('button'),page=document.body;
+const HOLD=6.9,TEXT=5.6; // seconds: stop before the fade to black; show the text
+const showText=()=>page.classList.remove('waiting');
+const still=()=>{video.pause();page.classList.remove('playing');showText();button.hidden=false};
+function tick(){if(video.paused)return;if(video.currentTime>=TEXT)showText();if(video.currentTime>=HOLD)return still();requestAnimationFrame(tick)}
+async function play(sound){
+  video.muted=!sound;video.currentTime=0;page.classList.add('waiting');
+  try{await video.play();page.classList.add('playing');button.hidden=true;requestAnimationFrame(tick)}catch{still()}
+}
+video.addEventListener('error',()=>{still();button.hidden=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!video.paused)still()});
+button.addEventListener('click',()=>play(true));
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)button.hidden=false;else play(false);
+</script>
+</body>
+</html>
